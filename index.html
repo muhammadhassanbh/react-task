@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>React To-Do List</title>
+
+    <!-- React + ReactDOM -->
+    <script src="https://unpkg.com/react@18/umd/react.development.js" crossorigin></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js" crossorigin></script>
+
+    <!-- Babel (to compile JSX) -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+  </head>
+
+  <body class="bg-emerald-50 min-h-screen">
+    <div id="root"></div>
+
+    <script type="text/babel">
+      const { useState } = React;
+      const { createRoot } = ReactDOM;
+      const icons = lucide; // Access lucide icons globally
+
+      function TodoList() {
+        const [tasks, setTasks] = useState([]);
+        const [inputValue, setInputValue] = useState("");
+        const [filter, setFilter] = useState("all");
+
+        const handleAddTask = () => {
+          if (inputValue.trim() === "") return;
+          const newTask = {
+            id: Date.now(),
+            text: inputValue,
+            completed: false,
+            createdAt: new Date().toLocaleString(),
+          };
+          setTasks([newTask, ...tasks]);
+          setInputValue("");
+        };
+
+        const handleKeyPress = (e) => e.key === "Enter" && handleAddTask();
+
+        const toggleComplete = (id) => {
+          setTasks(
+            tasks.map((t) =>
+              t.id === id ? { ...t, completed: !t.completed } : t
+            )
+          );
+        };
+
+        const deleteTask = (id) => setTasks(tasks.filter((t) => t.id !== id));
+        const clearCompleted = () =>
+          setTasks(tasks.filter((t) => !t.completed));
+
+        const filteredTasks = tasks.filter((t) => {
+          if (filter === "active") return !t.completed;
+          if (filter === "completed") return t.completed;
+          return true;
+        });
+
+        const total = tasks.length;
+        const completed = tasks.filter((t) => t.completed).length;
+        const active = total - completed;
+
+        return (
+          <div className="max-w-2xl mx-auto py-10 px-4">
+            <div className="text-center mb-8">
+              <div className="inline-flex items-center justify-center w-20 h-20 bg-gradient-to-r from-emerald-500 to-green-600 rounded-2xl mb-4 shadow-lg">
+                <i data-lucide="list-todo" className="text-white" style={{width:'36px',height:'36px'}}></i>
+              </div>
+              <h1 className="text-5xl font-bold bg-gradient-to-r from-emerald-600 to-green-700 bg-clip-text text-transparent mb-3">
+                To-Do List
+              </h1>
+              <p className="text-gray-700 text-lg">
+                Organize your day, one task at a time ✨
+              </p>
+            </div>
+
+            <div className="flex gap-3 mb-6">
+              <input
+                value={inputValue}
+                onChange={(e) => setInputValue(e.target.value)}
+                onKeyPress={handleKeyPress}
+                placeholder="What needs to be done? 🎯"
+                className="flex-1 px-5 py-4 bg-white border-2 border-emerald-200 rounded-xl focus:ring-2 focus:ring-emerald-500 transition-all shadow-md text-lg"
+              />
+              <button
+                onClick={handleAddTask}
+                className="px-8 py-4 bg-gradient-to-r from-emerald-500 to-green-600 text-white rounded-xl font-bold shadow-lg hover:scale-105 transition-transform"
+              >
+                Add
+              </button>
+            </div>
+
+            <div className="grid grid-cols-3 gap-4 mb-6">
+              <Stat title="Total Tasks" value={total} color="text-emerald-700" />
+              <Stat title="Active" value={active} color="text-green-600" />
+              <Stat title="Completed" value={completed} color="text-emerald-500" />
+            </div>
+
+            <div className="flex gap-3 mb-6">
+              {["all", "active", "completed"].map((f) => (
+                <button
+                  key={f}
+                  onClick={() => setFilter(f)}
+                  className={`flex-1 py-3 px-4 rounded-xl font-bold transition-all ${
+                    filter === f
+                      ? "bg-gradient-to-r from-emerald-500 to-green-600 text-white shadow-lg"
+                      : "bg-white text-gray-700 hover:bg-emerald-50 border-2 border-gray-100"
+                  }`}
+                >
+                  {f.charAt(0).toUpperCase() + f.slice(1)}
+                </button>
+              ))}
+            </div>
+
+            <div className="bg-white rounded-2xl shadow-2xl overflow-hidden border-2 border-gray-100">
+              {filteredTasks.length === 0 ? (
+                <div className="text-center py-16">
+                  <i data-lucide="list-todo" className="text-emerald-600" style={{width:'40px',height:'40px'}}></i>
+                  <p className="text-gray-600 text-xl font-medium mt-4">
+                    {tasks.length === 0
+                      ? "🎉 No tasks yet. Add one above!"
+                      : `📋 No ${filter} tasks`}
+                  </p>
+                </div>
+              ) : (
+                <ul className="divide-y divide-gray-100">
+                  {filteredTasks.map((task) => (
+                    <li
+                      key={task.id}
+                      className="p-5 hover:bg-gradient-to-r hover:from-emerald-50 hover:to-green-50 transition-all"
+                    >
+                      <div className="flex items-start gap-4">
+                        <button
+                          onClick={() => toggleComplete(task.id)}
+                          className={`w-7 h-7 rounded-full border-2 flex items-center justify-center ${
+                            task.completed
+                              ? "bg-gradient-to-r from-emerald-500 to-green-600 border-green-600"
+                              : "border-gray-300 hover:border-emerald-500"
+                          }`}
+                        >
+                          {task.completed && (
+                            <i data-lucide="check" className="text-white" style={{width:'18px',height:'18px'}}></i>
+                          )}
+                        </button>
+
+                        <div className="flex-1 min-w-0">
+                          <p
+                            className={`text-lg font-medium ${
+                              task.completed
+                                ? "line-through text-gray-400"
+                                : "text-gray-800"
+                            }`}
+                          >
+                            {task.text}
+                          </p>
+                          <p className="text-xs text-gray-500 mt-1">
+                            📅 {task.createdAt}
+                          </p>
+                        </div>
+
+                        <button
+                          onClick={() => deleteTask(task.id)}
+                          className="p-2 text-gray-400 hover:text-red-500 hover:bg-red-50 rounded-xl"
+                        >
+                          <i data-lucide="trash-2" style={{width:'20px',height:'20px'}}></i>
+                        </button>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+
+            {completed > 0 && (
+              <button
+                onClick={clearCompleted}
+                className="w-full mt-6 py-4 bg-gradient-to-r from-red-50 to-red-100 text-red-600 rounded-xl border-2 border-red-200 font-bold hover:scale-105 transition-transform"
+              >
+                🗑️ Clear {completed} Completed Task
+                {completed !== 1 ? "s" : ""}
+              </button>
+            )}
+
+            <div className="text-center mt-8 text-gray-600 text-sm font-medium bg-white rounded-xl p-4 shadow-md">
+              <p>
+                💡 Press <span className="font-bold text-emerald-600">Enter</span> to add quickly
+              </p>
+            </div>
+          </div>
+        );
+      }
+
+      function Stat({ title, value, color }) {
+        return (
+          <div className="bg-white rounded-xl p-5 shadow-lg text-center border-2 border-gray-100 hover:border-emerald-200 transition-all">
+            <div className={`text-3xl font-bold ${color}`}>{value}</div>
+            <div className="text-sm text-gray-600 font-semibold mt-1">
+              {title}
+            </div>
+          </div>
+        );
+      }
+
+      const root = createRoot(document.getElementById("root"));
+      root.render(<TodoList />);
+
+      // Initialize Lucide icons after render
+      lucide.createIcons();
+    </script>
+  </body>
+</html>
